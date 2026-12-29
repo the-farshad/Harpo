@@ -40,7 +40,7 @@
       "description": "Paste the clipboard with sensitive data masked"
     },
     "copy-restored": {
-      "suggested_key": { "default": "Alt+Shift+C" },
+      "suggested_key": { "default": "Alt+Shift+U" },
       "description": "Copy the selection with original values restored"
     }
   },

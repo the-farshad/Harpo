@@ -17,7 +17,7 @@ reply, Harpo can put the original values back.
   sensitive data masked into the focused text field on any website.
 - **Copy with originals restored.** Select text in a reply, then right-click
   and choose **Copy with originals restored**, or press
-  <kbd>Alt+Shift+C</kbd>. The clipboard receives the text with every
+  <kbd>Alt+Shift+U</kbd>. The clipboard receives the text with every
   placeholder replaced by its original value.
 - **Popup.** The toolbar button lists the placeholders of the current tab and
   their original values. **Clear** forgets them; placeholder numbers are not

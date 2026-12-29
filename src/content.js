@@ -11,6 +11,7 @@
   const { MaskSession, findSensitive } = globalThis.Harpo;
   const session = new MaskSession();
   const TEXT_INPUTS = new Set(['text', 'search', 'url']);
+  const MAX_UNDOABLE_LINES = 200;
   let customTerms = [];
   let armed = false; // the clipboard could not be read, so mask the next paste
 
@@ -81,16 +82,27 @@
 
   // Rich editors (ProseMirror, Quill, Lexical) read pastes from the event,
   // so give them a synthetic paste holding only the masked text. Textareas,
-  // inputs, and editors that ignore the event get it via insertText.
+  // inputs, and editors that ignore the event get it via insertText, which
+  // keeps the paste in the undo history. In Chrome, insertText into a
+  // textarea slows down quadratically with the line count (about 50 ms at
+  // 200 lines, 2.6 s at 2,000), so longer text is set directly instead.
   function insertText(target, text) {
     if (target.isContentEditable) {
       const clipboardData = new DataTransfer();
       clipboardData.setData('text/plain', text);
-      const paste = new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true });
+      // Firefox ignores `clipboardData` here and reads `dataType` and `data`.
+      const paste = new ClipboardEvent('paste', {
+        clipboardData,
+        dataType: 'text/plain',
+        data: text,
+        bubbles: true,
+        cancelable: true,
+      });
       if (!target.dispatchEvent(paste)) return;
     }
     target.focus();
-    if (document.execCommand('insertText', false, text)) return;
+    const tooLongForUndo = target.setRangeText && text.split('\n').length > MAX_UNDOABLE_LINES;
+    if (!tooLongForUndo && document.execCommand('insertText', false, text)) return;
     if (target.setRangeText) {
       target.setRangeText(text, target.selectionStart, target.selectionEnd, 'end');
       target.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: text }));
