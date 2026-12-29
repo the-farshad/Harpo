@@ -1,4 +1,6 @@
-# Harpo
+# Harpo – Secret Masker for AI Chats
+
+<img src="src/icons/icon-128.png" width="64" alt="">
 
 Harpo is a browser extension for Firefox, Chromium-based browsers (Chrome, Edge,
 Brave), and Safari. It masks credentials and personal data in text you
