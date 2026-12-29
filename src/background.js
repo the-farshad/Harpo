@@ -4,8 +4,10 @@
 const api = globalThis.browser ?? globalThis.chrome;
 const [aiSites] = api.runtime.getManifest().content_scripts;
 
+// Firefox for Android has no context menus or keyboard shortcuts, so these
+// APIs are missing there; automatic masking and the popup still work.
 api.runtime.onInstalled.addListener(() => {
-  api.contextMenus.create({
+  api.contextMenus?.create({
     id: 'copy-restored',
     title: 'Copy with originals restored',
     contexts: ['selection'],
@@ -13,11 +15,11 @@ api.runtime.onInstalled.addListener(() => {
   });
 });
 
-api.contextMenus.onClicked.addListener((info, tab) => {
+api.contextMenus?.onClicked.addListener((info, tab) => {
   if (info.menuItemId === 'copy-restored') sendCommand(tab, 'copy-restored');
 });
 
-api.commands.onCommand.addListener(async (command, tab) => {
+api.commands?.onCommand.addListener(async (command, tab) => {
   tab ??= (await api.tabs.query({ active: true, currentWindow: true }))[0];
   sendCommand(tab, command);
 });

@@ -95,6 +95,12 @@ To change the keyboard shortcuts, use **Manage Extension Shortcuts** in
   <kbd>Alt+Shift+V</kbd> asks you to paste with ⌘V instead and masks that
   paste. Safari also allows clipboard writes only after a click in the page,
   so **Copy with originals restored** shows a **Copy** button to click.
+- Firefox for Android (142 or later) masks pastes on the supported sites and
+  shows the popup, but has no keyboard shortcuts or right-click menus, so
+  **Copy with originals restored** and masked paste on other sites are not
+  available there. Pasting from a keyboard app's clipboard suggestions may
+  insert text without a paste event, which Harpo cannot see; use the
+  long-press **Paste** menu instead.
 - The shortcuts read and write the clipboard only on `https:` pages.
 
 ## Limitations
@@ -127,10 +133,9 @@ npx web-ext lint --source-dir src
 npx web-ext build --source-dir src
 ```
 
-`web-ext lint` reports two expected warnings: Firefox ignores
+`web-ext lint` reports one expected warning: Firefox ignores
 `background.service_worker` (Chromium uses it, Firefox and Safari use
-`background.scripts`), and the manifest does not declare a minimum version for
-Firefox for Android, which is not a supported target.
+`background.scripts`).
 
 The PNG icons in `src/icons` are rendered from `assets/icon.svg`:
 
