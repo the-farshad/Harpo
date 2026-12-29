@@ -41,19 +41,30 @@ to the clipboard only, never into the page, so the AI site cannot read them.
 | Network details | `IP`, `MAC`, `HOST` | IPv4 and IPv6 addresses (except loopback), MAC addresses, hostnames under `.internal`, `.local`, `.corp`, `.lan`, `.intranet`, `.localdomain`, `.home.arpa` |
 | Custom terms | `TERM` | Words you list on the options page, matched as whole words ignoring case |
 
-Custom terms are kept in the browser's local storage on this device only.
+All categories are masked by default. Each one (credentials, personal
+information, network details, custom terms) can be turned off on the options
+page. Settings and custom terms are kept in the browser's local storage on this
+device only.
 
 ## Supported sites
 
-ChatGPT (`chatgpt.com`, `chat.openai.com`), Claude (`claude.ai`), Gemini
+Harpo masks pastes automatically on these sites by default: ChatGPT
+(`chatgpt.com`, `chat.openai.com`), Claude (`claude.ai`), Gemini
 (`gemini.google.com`), Google AI Studio (`aistudio.google.com`), Microsoft
 Copilot (`copilot.microsoft.com`), Perplexity (`perplexity.ai`), DeepSeek
 (`chat.deepseek.com`), Mistral Le Chat (`chat.mistral.ai`), Grok (`grok.com`),
 and Meta AI (`www.meta.ai`).
 
-To mask pastes automatically on another site, add its match pattern to
-`content_scripts[0].matches` in `src/manifest.json`. On any other site,
-<kbd>Alt+Shift+V</kbd> works without changes.
+On the options page you can:
+
+- turn off any of these sites;
+- add other sites, such as `chat.example.com` or `*.example.com`;
+- turn on **Mask pastes on all websites** (off by default).
+
+When you save added sites or all websites, the browser asks you to allow
+Harpo access to them. A built-in site you turned off stays off, even with all
+websites on. On any site, <kbd>Alt+Shift+V</kbd> pastes masked text without
+changing settings.
 
 ## Install for development
 
@@ -101,6 +112,8 @@ To change the keyboard shortcuts, use **Manage Extension Shortcuts** in
   available there. Pasting from a keyboard app's clipboard suggestions may
   insert text without a paste event, which Harpo cannot see; use the
   long-press **Paste** menu instead.
+- In Safari, turning on all websites lets Harpo ask for access to each site
+  you visit from its toolbar button, instead of granting every site at once.
 - The shortcuts read and write the clipboard only on `https:` pages.
 
 ## Limitations

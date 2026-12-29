@@ -14,8 +14,9 @@
 
     // Returns the masked text and what was masked: { text, findings }.
     // The same value always gets the same placeholder within a session.
-    mask(text, customTerms = []) {
-      const findings = findSensitive(text, customTerms);
+    // `categories` is passed to findSensitive.
+    mask(text, customTerms = [], categories = {}) {
+      const findings = findSensitive(text, customTerms, categories);
       let masked = '';
       let last = 0;
       for (const finding of findings) {

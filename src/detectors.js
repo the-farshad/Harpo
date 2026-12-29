@@ -17,75 +17,81 @@
   // lookbehind for that class, so a match can only start at the beginning of
   // a run. Without it, a long run such as `a.a.a.…` is rescanned from every
   // position, which takes quadratic time and can freeze the page on paste.
-  const DETECTORS = [
-    // Credentials
-    {
-      type: 'PRIVATE_KEY',
-      // A key cut off before its END line is masked to the end of the text.
-      pattern:
-        /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|$)/gd,
-    },
-    { type: 'AWS_KEY', pattern: /\b(?:AKIA|ASIA|ABIA|ACCA)[A-Z0-9]{16}\b/gd },
-    { type: 'GITHUB_TOKEN', pattern: /\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_\w{22,255})\b/gd },
-    { type: 'GITLAB_TOKEN', pattern: /\bglpat-[\w-]{20,}/gd },
-    { type: 'ANTHROPIC_KEY', pattern: /\bsk-ant-[\w-]{20,}/gd },
-    { type: 'API_KEY', pattern: /\bsk-[\w-]{20,}/gd }, // OpenAI and other sk- keys
-    { type: 'STRIPE_KEY', pattern: /\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{10,}\b/gd },
-    { type: 'SLACK_TOKEN', pattern: /\bxox[abposr]-[A-Za-z0-9-]{10,}/gd },
-    { type: 'WEBHOOK_URL', pattern: /https:\/\/hooks\.slack\.com\/services\/[\w/-]+/gd },
-    { type: 'GOOGLE_KEY', pattern: /\bAIza[\w-]{35}(?![\w-])/gd },
-    { type: 'NPM_TOKEN', pattern: /\bnpm_[A-Za-z0-9]{36}\b/gd },
-    { type: 'HF_TOKEN', pattern: /\bhf_[A-Za-z0-9]{30,}\b/gd },
-    { type: 'JWT', pattern: /\beyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{8,}/gd },
-    // Password inside a URL: postgres://user:PASSWORD@host
-    { type: 'PASSWORD', pattern: /(?<![a-z0-9+.-])[a-z][a-z0-9+.-]*:\/\/[^\s:/@]*:([^\s/@]+)@/gid },
-    {
-      type: 'TOKEN',
-      pattern: /(?:\bBearer|\bAuthorization["']?[ \t]*[:=][ \t]*["']?Basic)[ \t]+([\w.~+/-]{16,}=*)/gd,
-    },
-    // Values assigned to secret-looking names: DB_PASSWORD=..., "api_key": "..."
-    // The name must end at the separator, so `max_tokens: 4096` is not matched.
-    {
-      type: 'SECRET',
-      pattern:
-        /(?:passw(?:or)?d|pwd|passphrase|secret|token|api[_-]?key|(?:access|private|secret|account|client|signing|encryption)[_-]?key|credentials?)["']?[ \t]*(?:=>|:=|[:=])[ \t]*(?:"([^"\n]+)"|'([^'\n]+)'|([^\s"'`,;)\]}]{4,}))/gid,
-      validate: shouldMaskAssignedValue,
-    },
-
-    // Personal information
-    { type: 'EMAIL', pattern: /(?<![\w.%+-])[\w.%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/gd },
-    { type: 'CARD', pattern: /\b(?:\d[ -]?){12,18}\d\b/gd, validate: luhnValid },
-    { type: 'SSN', pattern: /\b(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b/gd },
-    {
-      type: 'PHONE',
-      // International numbers need a leading +; others need the US 3-3-4 layout.
-      pattern:
-        /(?<![\w+])(?:\+\d{1,3}[ .-]?(?:\(\d{1,4}\)[ .-]?)?\d{1,4}(?:[ .-]?\d{2,4}){1,4}|(?:\(\d{3}\)[ .]?|\d{3}[ .-])\d{3}[ .-]\d{4})(?![\w-])/gd,
-      validate: (value) => {
-        const digits = value.replace(/\D/g, '').length;
-        return digits >= 8 && digits <= 15;
+  //
+  // Detectors are grouped by the categories that can be turned off on the
+  // options page.
+  const DETECTORS_BY_CATEGORY = {
+    credentials: [
+      {
+        type: 'PRIVATE_KEY',
+        // A key cut off before its END line is masked to the end of the text.
+        pattern:
+          /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|$)/gd,
       },
-    },
+      { type: 'AWS_KEY', pattern: /\b(?:AKIA|ASIA|ABIA|ACCA)[A-Z0-9]{16}\b/gd },
+      { type: 'GITHUB_TOKEN', pattern: /\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_\w{22,255})\b/gd },
+      { type: 'GITLAB_TOKEN', pattern: /\bglpat-[\w-]{20,}/gd },
+      { type: 'ANTHROPIC_KEY', pattern: /\bsk-ant-[\w-]{20,}/gd },
+      { type: 'API_KEY', pattern: /\bsk-[\w-]{20,}/gd }, // OpenAI and other sk- keys
+      { type: 'STRIPE_KEY', pattern: /\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{10,}\b/gd },
+      { type: 'SLACK_TOKEN', pattern: /\bxox[abposr]-[A-Za-z0-9-]{10,}/gd },
+      { type: 'WEBHOOK_URL', pattern: /https:\/\/hooks\.slack\.com\/services\/[\w/-]+/gd },
+      { type: 'GOOGLE_KEY', pattern: /\bAIza[\w-]{35}(?![\w-])/gd },
+      { type: 'NPM_TOKEN', pattern: /\bnpm_[A-Za-z0-9]{36}\b/gd },
+      { type: 'HF_TOKEN', pattern: /\bhf_[A-Za-z0-9]{30,}\b/gd },
+      { type: 'JWT', pattern: /\beyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{8,}/gd },
+      // Password inside a URL: postgres://user:PASSWORD@host
+      { type: 'PASSWORD', pattern: /(?<![a-z0-9+.-])[a-z][a-z0-9+.-]*:\/\/[^\s:/@]*:([^\s/@]+)@/gid },
+      {
+        type: 'TOKEN',
+        pattern: /(?:\bBearer|\bAuthorization["']?[ \t]*[:=][ \t]*["']?Basic)[ \t]+([\w.~+/-]{16,}=*)/gd,
+      },
+      // Values assigned to secret-looking names: DB_PASSWORD=..., "api_key": "..."
+      // The name must end at the separator, so `max_tokens: 4096` is not matched.
+      {
+        type: 'SECRET',
+        pattern:
+          /(?:passw(?:or)?d|pwd|passphrase|secret|token|api[_-]?key|(?:access|private|secret|account|client|signing|encryption)[_-]?key|credentials?)["']?[ \t]*(?:=>|:=|[:=])[ \t]*(?:"([^"\n]+)"|'([^'\n]+)'|([^\s"'`,;)\]}]{4,}))/gid,
+        validate: shouldMaskAssignedValue,
+      },
+    ],
 
-    // Network details
-    {
-      type: 'MAC',
-      pattern: /\b(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\b|\b(?:[0-9A-Fa-f]{2}-){5}[0-9A-Fa-f]{2}\b/gd,
-    },
-    { type: 'IP', pattern: /(?<![\w:.])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![\w:]|\.\d)/gd, validate: isIpv6 },
-    {
-      type: 'IP',
-      pattern: /(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?!\w|\.\d)/gd,
-      validate: (value) => value !== '127.0.0.1' && value !== '0.0.0.0',
-    },
-    {
-      type: 'HOST',
-      // Names under private-use domains; `settings.local.json` is not a host.
-      // Labels may contain `_`, as names like my_db.prod.internal occur.
-      pattern:
-        /(?<![\w.-])(?:\w(?:[\w-]{0,61}\w)?\.)+(?:local|localdomain|internal|intranet|corp|lan|home\.arpa)(?!\.?[\w-])/gid,
-    },
-  ];
+    personal: [
+      { type: 'EMAIL', pattern: /(?<![\w.%+-])[\w.%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/gd },
+      { type: 'CARD', pattern: /\b(?:\d[ -]?){12,18}\d\b/gd, validate: luhnValid },
+      { type: 'SSN', pattern: /\b(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b/gd },
+      {
+        type: 'PHONE',
+        // International numbers need a leading +; others need the US 3-3-4 layout.
+        pattern:
+          /(?<![\w+])(?:\+\d{1,3}[ .-]?(?:\(\d{1,4}\)[ .-]?)?\d{1,4}(?:[ .-]?\d{2,4}){1,4}|(?:\(\d{3}\)[ .]?|\d{3}[ .-])\d{3}[ .-]\d{4})(?![\w-])/gd,
+        validate: (value) => {
+          const digits = value.replace(/\D/g, '').length;
+          return digits >= 8 && digits <= 15;
+        },
+      },
+    ],
+
+    network: [
+      {
+        type: 'MAC',
+        pattern: /\b(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\b|\b(?:[0-9A-Fa-f]{2}-){5}[0-9A-Fa-f]{2}\b/gd,
+      },
+      { type: 'IP', pattern: /(?<![\w:.])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![\w:]|\.\d)/gd, validate: isIpv6 },
+      {
+        type: 'IP',
+        pattern: /(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?!\w|\.\d)/gd,
+        validate: (value) => value !== '127.0.0.1' && value !== '0.0.0.0',
+      },
+      {
+        type: 'HOST',
+        // Names under private-use domains; `settings.local.json` is not a host.
+        // Labels may contain `_`, as names like my_db.prod.internal occur.
+        pattern:
+          /(?<![\w.-])(?:\w(?:[\w-]{0,61}\w)?\.)+(?:local|localdomain|internal|intranet|corp|lan|home\.arpa)(?!\.?[\w-])/gid,
+      },
+    ],
+  };
 
   // Decides whether a value assigned to a secret-looking name (the SECRET
   // detector above) is a real secret. Called with the value only, for example
@@ -133,15 +139,20 @@
 
   // Returns non-overlapping findings sorted by position:
   // [{ type, start, end, value }]. Placeholders already in the text are
-  // never matched, so masking masked text changes nothing.
-  function findSensitive(text, customTerms = []) {
+  // never matched, so masking masked text changes nothing. `categories`
+  // turns groups off, for example { personal: false }; custom terms are the
+  // `custom` group. A group is on unless it is set to false.
+  function findSensitive(text, customTerms = [], categories = {}) {
     const claimed = new Uint8Array(text.length);
     for (const match of text.matchAll(PLACEHOLDER)) {
       claimed.fill(1, match.index, match.index + match[0].length);
     }
 
-    const terms = customTerms.map((term) => term.trim()).filter(Boolean);
-    const detectors = terms.length ? [...DETECTORS, customTermDetector(terms)] : DETECTORS;
+    const detectors = Object.entries(DETECTORS_BY_CATEGORY).flatMap(([category, list]) =>
+      categories[category] === false ? [] : list,
+    );
+    const terms = categories.custom === false ? [] : customTerms.map((term) => term.trim()).filter(Boolean);
+    if (terms.length) detectors.push(customTermDetector(terms));
 
     const findings = [];
     for (const { type, pattern, validate } of detectors) {

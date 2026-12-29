@@ -17,7 +17,24 @@ const fake = {
   pemEnd: '-----END RSA ' + 'PRIVATE KEY-----',
 };
 
-const found = (text, terms) => findSensitive(text, terms).map(({ type, value }) => [type, value]);
+const found = (text, terms, categories) =>
+  findSensitive(text, terms, categories).map(({ type, value }) => [type, value]);
+
+test('each category can be turned off', () => {
+  const text = `key ${fake.aws} mail jane@example.com host 10.0.0.5 at Acme`;
+  const all = [
+    ['AWS_KEY', fake.aws],
+    ['EMAIL', 'jane@example.com'],
+    ['IP', '10.0.0.5'],
+    ['TERM', 'Acme'],
+  ];
+  assert.deepEqual(found(text, ['acme']), all);
+  assert.deepEqual(found(text, ['acme'], { personal: false }), all.filter(([type]) => type !== 'EMAIL'));
+  assert.deepEqual(found(text, ['acme'], { credentials: false, network: false, custom: false }), [
+    ['EMAIL', 'jane@example.com'],
+  ]);
+  assert.deepEqual(found(text, ['acme'], { credentials: true, personal: true, network: true, custom: true }), all);
+});
 
 test('vendor credentials', () => {
   assert.deepEqual(found(`aws ${fake.aws}`), [['AWS_KEY', fake.aws]]);

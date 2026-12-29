@@ -6,16 +6,33 @@
     <style>
       body { max-width: 560px; margin: 16px; font: 14px/1.5 system-ui, sans-serif; }
       textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; }
+      label:has(> input) { display: flex; gap: 6px; align-items: baseline; margin: 4px 0; }
       kbd { padding: 0 4px; border: 1px solid #aaa; border-radius: 3px; }
+      .note { color: #555; }
     </style>
   </head>
   <body>
-    <h1>Custom terms</h1>
+    <h1>What to mask</h1>
+    <label><input type="checkbox" data-category="credentials" checked /> Credentials: API keys and tokens, private keys, passwords</label>
+    <label><input type="checkbox" data-category="personal" checked /> Personal information: email addresses, card numbers, Social Security numbers, phone numbers</label>
+    <label><input type="checkbox" data-category="network" checked /> Network details: IP and MAC addresses, internal hostnames</label>
+    <label><input type="checkbox" data-category="custom" checked /> Custom terms (below)</label>
+
+    <h2>Custom terms</h2>
     <p>
       Harpo masks these terms as whole words, ignoring case, for example company, project, or
       server names. Enter one term per line.
     </p>
-    <textarea id="terms" rows="12" spellcheck="false"></textarea>
+    <textarea id="terms" rows="8" spellcheck="false"></textarea>
+
+    <h2>Sites</h2>
+    <p>Harpo masks pastes automatically on these AI chat sites:</p>
+    <div id="built-in-sites"></div>
+    <p><label for="extra-sites">Other sites, one per line, for example <code>chat.example.com</code> or <code>*.example.com</code>:</label></p>
+    <textarea id="extra-sites" rows="4" spellcheck="false"></textarea>
+    <label><input type="checkbox" id="all-sites" /> Mask pastes on all websites</label>
+    <p class="note">When you save, your browser asks you to allow Harpo on the sites you added, or on all websites.</p>
+
     <p><button id="save">Save</button> <span id="status" role="status"></span></p>
 
     <h2>Keyboard shortcuts</h2>
@@ -25,6 +42,7 @@
       To change them, use "Manage Extension Shortcuts" in <code>about:addons</code> (Firefox) or
       <code>chrome://extensions/shortcuts</code> (Chrome, Edge, Brave).
     </p>
+    <script src="settings.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

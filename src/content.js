@@ -1,49 +1,56 @@
-// Content script. On the AI sites listed in manifest.json it masks pasted
-// text before the page sees it. On any site it handles the paste-masked and
-// copy-restored commands sent by background.js. The placeholder mapping lives
-// only in this script's memory, which page scripts cannot read, and is lost
-// when the tab reloads or closes.
+// Content script. On the AI sites listed in manifest.json, and on the sites
+// added on the options page, it masks pasted text before the page sees it.
+// On any site it handles the paste-masked and copy-restored commands sent by
+// background.js. The placeholder mapping lives only in this script's memory,
+// which page scripts cannot read, and is lost when the tab reloads or closes.
 (() => {
   if (globalThis.harpoLoaded) return; // background.js may inject this file again
   globalThis.harpoLoaded = true;
 
   const api = globalThis.browser ?? globalThis.chrome;
-  const { MaskSession, findSensitive } = globalThis.Harpo;
+  const { MaskSession, findSensitive, DEFAULT_SETTINGS, hostMatches } = globalThis.Harpo;
   const session = new MaskSession();
   const TEXT_INPUTS = new Set(['text', 'search', 'url']);
   const MAX_UNDOABLE_LINES = 200;
-  let customTerms = [];
+  let settings = DEFAULT_SETTINGS;
   let armed = false; // the clipboard could not be read, so mask the next paste
 
-  api.storage.local.get({ customTerms: [] }).then((items) => {
-    customTerms = items.customTerms;
+  api.storage.local.get(DEFAULT_SETTINGS).then((items) => {
+    settings = items;
   });
   api.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.customTerms) customTerms = changes.customTerms.newValue ?? [];
+    if (area !== 'local') return;
+    settings = { ...settings };
+    for (const [key, { newValue }] of Object.entries(changes)) {
+      if (key in DEFAULT_SETTINGS) settings[key] = newValue ?? DEFAULT_SETTINGS[key];
+    }
   });
 
-  const onAiSite = api.runtime
+  // The built-in AI site this page belongs to, if any.
+  const builtInSite = api.runtime
     .getManifest()
     .content_scripts.flatMap((script) => script.matches)
-    .some((pattern) => {
-      const host = pattern.split('/')[2];
-      return host.startsWith('*.')
-        ? location.hostname === host.slice(2) || location.hostname.endsWith(host.slice(1))
-        : location.hostname === host;
-    });
+    .find((pattern) => hostMatches(location.hostname, pattern));
+
+  // A built-in site turned off on the options page stays off, even when
+  // masking on all websites is on.
+  function autoMaskHere() {
+    if (builtInSite) return !settings.disabledSites.includes(builtInSite);
+    return settings.allSites || settings.extraSites.some((pattern) => hostMatches(location.hostname, pattern));
+  }
 
   // Registered at document_start on window in the capture phase, so it runs
   // before any paste listener the page adds and can hide the original text.
   window.addEventListener(
     'paste',
     (event) => {
-      if (!event.isTrusted || !(onAiSite || armed)) return;
+      if (!event.isTrusted || !(armed || autoMaskHere())) return;
       const target = editableTarget(event.composedPath()[0], armed);
       if (!target) return;
       armed = false;
       const plain = event.clipboardData.getData('text/plain');
       const html = event.clipboardData.getData('text/html');
-      if (!plain || findSensitive(`${plain}\n${html}`, customTerms).length === 0) return;
+      if (!plain || findSensitive(`${plain}\n${html}`, settings.customTerms, settings.categories).length === 0) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       pasteMasked(target, plain);
@@ -69,7 +76,7 @@
   }
 
   function pasteMasked(target, text) {
-    const { text: masked, findings } = session.mask(text, customTerms);
+    const { text: masked, findings } = session.mask(text, settings.customTerms, settings.categories);
     insertText(target, masked);
     if (findings.length) notify(summarize(findings));
   }
