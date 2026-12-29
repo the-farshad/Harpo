@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Harpo</title>
+    <style>
+      body { width: 360px; margin: 12px; font: 13px/1.4 system-ui, sans-serif; }
+      h1 { margin: 0 0 8px; font-size: 15px; }
+      table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+      td { padding: 4px; border-bottom: 1px solid #ddd; font-family: ui-monospace, monospace;
+           overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      td:first-child { width: 40%; }
+      .actions { display: flex; gap: 8px; margin-top: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>Masked in this tab</h1>
+    <p id="status"></p>
+    <table id="mappings" hidden><tbody></tbody></table>
+    <div class="actions">
+      <button id="clear" hidden title="Placeholders already sent can no longer be restored after clearing.">
+        Clear
+      </button>
+      <button id="options">Options</button>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

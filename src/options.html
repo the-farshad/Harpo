@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Harpo options</title>
+    <style>
+      body { max-width: 560px; margin: 16px; font: 14px/1.5 system-ui, sans-serif; }
+      textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; }
+      kbd { padding: 0 4px; border: 1px solid #aaa; border-radius: 3px; }
+    </style>
+  </head>
+  <body>
+    <h1>Custom terms</h1>
+    <p>
+      Harpo masks these terms as whole words, ignoring case, for example company, project, or
+      server names. Enter one term per line.
+    </p>
+    <textarea id="terms" rows="12" spellcheck="false"></textarea>
+    <p><button id="save">Save</button> <span id="status" role="status"></span></p>
+
+    <h2>Keyboard shortcuts</h2>
+    <p>
+      <kbd>Alt+Shift+V</kbd> pastes the clipboard with sensitive data masked, on any website.
+      <kbd>Alt+Shift+C</kbd> copies the selected text with the original values restored.
+      To change them, use "Manage Extension Shortcuts" in <code>about:addons</code> (Firefox) or
+      <code>chrome://extensions/shortcuts</code> (Chrome, Edge, Brave).
+    </p>
+    <script src="options.js"></script>
+  </body>
+</html>

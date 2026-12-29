@@ -1,0 +1,9 @@
+{
+  "name": "harpo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser extension that masks credentials and personal data in text pasted into AI chat websites.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

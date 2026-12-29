@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "Harpo",
+  "version": "0.1.0",
+  "description": "Masks credentials and personal data in text you paste into AI chat websites, and restores them when you copy the reply.",
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus", "clipboardRead", "clipboardWrite"],
+  "background": {
+    "scripts": ["background.js"],
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://aistudio.google.com/*",
+        "https://copilot.microsoft.com/*",
+        "https://*.perplexity.ai/*",
+        "https://chat.deepseek.com/*",
+        "https://chat.mistral.ai/*",
+        "https://grok.com/*",
+        "https://www.meta.ai/*"
+      ],
+      "js": ["detectors.js", "masker.js", "content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_title": "Harpo",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "options.html"
+  },
+  "commands": {
+    "paste-masked": {
+      "suggested_key": { "default": "Alt+Shift+V" },
+      "description": "Paste the clipboard with sensitive data masked"
+    },
+    "copy-restored": {
+      "suggested_key": { "default": "Alt+Shift+C" },
+      "description": "Copy the selection with original values restored"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "@harpo",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}
