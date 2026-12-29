@@ -5,6 +5,7 @@ const { DEFAULT_SETTINGS, toMatchPattern } = globalThis.Harpo;
 const terms = document.getElementById('terms');
 const extraSitesInput = document.getElementById('extra-sites');
 const allSitesBox = document.getElementById('all-sites');
+const restoreOnCopyBox = document.getElementById('restore-on-copy');
 const status = document.getElementById('status');
 const categoryBoxes = [...document.querySelectorAll('[data-category]')];
 
@@ -25,6 +26,7 @@ api.storage.local.get(DEFAULT_SETTINGS).then((settings) => {
   for (const box of siteBoxes) box.checked = !settings.disabledSites.includes(box.dataset.site);
   extraSitesInput.value = settings.extraSites.map((pattern) => pattern.split('/')[2]).join('\n');
   allSitesBox.checked = settings.allSites;
+  restoreOnCopyBox.checked = settings.restoreOnCopy;
 });
 
 document.getElementById('save').addEventListener('click', async () => {
@@ -48,7 +50,8 @@ document.getElementById('save').addEventListener('click', async () => {
   const customTerms = [...new Set(terms.value.split('\n').map((term) => term.trim()).filter(Boolean))];
   const categories = Object.fromEntries(categoryBoxes.map((box) => [box.dataset.category, box.checked]));
   const disabledSites = siteBoxes.filter((box) => !box.checked).map((box) => box.dataset.site);
-  await api.storage.local.set({ customTerms, categories, disabledSites, extraSites, allSites });
+  const restoreOnCopy = restoreOnCopyBox.checked;
+  await api.storage.local.set({ customTerms, categories, disabledSites, extraSites, allSites, restoreOnCopy });
   terms.value = customTerms.join('\n');
   extraSitesInput.value = extraSites.map((pattern) => pattern.split('/')[2]).join('\n');
   status.textContent = 'Saved.';

@@ -15,6 +15,8 @@
     extraSites: [],
     // Mask pastes on every website.
     allSites: false,
+    // Put original values back when the user copies with Ctrl+C or ⌘C.
+    restoreOnCopy: false,
   };
 
   // Whether a hostname is covered by a match pattern such as

@@ -58,6 +58,35 @@
     true,
   );
 
+  // With "restore on copy" turned on, a normal copy of text that holds this
+  // tab's placeholders puts the original values on the clipboard. Like the
+  // paste listener, it runs first, so page scripts never see them.
+  window.addEventListener(
+    'copy',
+    (event) => {
+      if (!event.isTrusted || !settings.restoreOnCopy) return;
+      const selected = selectedText();
+      const restored = session.restore(selected);
+      if (restored === selected) return;
+      event.clipboardData.setData('text/plain', restored);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      notify('Harpo copied the selection with the original values.');
+    },
+    true,
+  );
+
+  // getSelection() does not include text selected inside a textarea or
+  // input, so a non-empty selection in the focused field comes first.
+  function selectedText() {
+    const element = document.activeElement;
+    const inField =
+      element instanceof HTMLTextAreaElement || element instanceof HTMLInputElement
+        ? element.value.slice(element.selectionStart ?? 0, element.selectionEnd ?? 0)
+        : '';
+    return inField || String(window.getSelection() ?? '');
+  }
+
   api.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type === 'paste-masked') pasteClipboard();
     else if (message.type === 'copy-restored') copyRestored();
@@ -131,7 +160,7 @@
   }
 
   async function copyRestored() {
-    const selected = String(window.getSelection() ?? '');
+    const selected = selectedText();
     if (!selected) return notify('Harpo: select some text first.');
     const restored = session.restore(selected);
     try {

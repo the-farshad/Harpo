@@ -20,7 +20,10 @@ reply, Harpo can put the original values back.
 - **Copy with originals restored.** Select text in a reply, then right-click
   and choose **Copy with originals restored**, or press
   <kbd>Alt+Shift+U</kbd>. The clipboard receives the text with every
-  placeholder replaced by its original value.
+  placeholder replaced by its original value. If you turn on **Put the
+  original values back when I copy** on the options page (off by default), a
+  normal Ctrl+C or ⌘C does the same. Off, a normal copy keeps the
+  placeholders, so the text stays safe to share.
 - **Popup.** The toolbar button lists the placeholders of the current tab and
   their original values. **Clear** forgets them; placeholder numbers are not
   reused afterward.
@@ -97,8 +100,10 @@ Safari extensions are built on macOS with Xcode.
 4. Safari runs Harpo on a site only after you grant access: open each AI site,
    click the Harpo toolbar button, and allow access to the site.
 
-To change the keyboard shortcuts, use **Manage Extension Shortcuts** in
-`about:addons` (Firefox) or `chrome://extensions/shortcuts` (Chromium).
+On a Mac, Alt is the Option key: the shortcuts are <kbd>Option+Shift+V</kbd>
+and <kbd>Option+Shift+U</kbd>. To change them, use **Manage Extension
+Shortcuts** in `about:addons` (Firefox) or `chrome://extensions/shortcuts`
+(Chromium).
 
 ## Browser differences
 
