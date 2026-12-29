@@ -27,9 +27,20 @@
       "run_at": "document_start"
     }
   ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
   "action": {
     "default_title": "Harpo",
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
   },
   "options_ui": {
     "page": "options.html"
@@ -46,7 +57,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "@harpo",
+      "id": "{486f3ecf-49e7-4621-be9f-a623bf49185c}",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": ["none"]

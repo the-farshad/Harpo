@@ -62,13 +62,15 @@ To mask pastes automatically on another site, add its match pattern to
 3. If masking does not start on a supported site, open `about:addons`, select
    Harpo, and allow the site access on the **Permissions** tab.
 
-### Chrome, Edge, Brave
+### Chrome, Edge, Brave (Chromium 121 or later)
 
 1. Open `chrome://extensions` (`edge://extensions` in Edge).
 2. Turn on **Developer mode**.
 3. Click **Load unpacked** and select the `src` folder.
 
-### Safari (macOS with Xcode)
+### Safari (16.4 or later; keyboard shortcuts need Safari 26)
+
+Safari extensions are built on macOS with Xcode.
 
 1. Convert the extension into an Xcode project:
 
@@ -79,6 +81,8 @@ To mask pastes automatically on another site, add its match pattern to
 2. Build and run the generated app in Xcode.
 3. In Safari, allow unsigned extensions in the developer settings, then turn
    on Harpo under **Settings → Extensions**.
+4. Safari runs Harpo on a site only after you grant access: open each AI site,
+   click the Harpo toolbar button, and allow access to the site.
 
 To change the keyboard shortcuts, use **Manage Extension Shortcuts** in
 `about:addons` (Firefox) or `chrome://extensions/shortcuts` (Chromium).
@@ -126,8 +130,14 @@ npx web-ext build --source-dir src
 `background.scripts`), and the manifest does not declare a minimum version for
 Firefox for Android, which is not a supported target.
 
-The Firefox add-on ID in `src/manifest.json` (`@harpo`) must be unique on
-addons.mozilla.org; change it before publishing if it is already taken.
+The PNG icons in `src/icons` are rendered from `assets/icon.svg`:
+
+```sh
+for size in 16 32 48 96 128; do
+  inkscape assets/icon.svg --export-type=png --export-width=$size --export-height=$size \
+    --export-filename=src/icons/icon-$size.png
+done
+```
 
 ## License
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Harpo icon: lines of text with one value hidden behind a redaction block. -->
+  <rect width="128" height="128" rx="28" fill="#312e81"/>
+  <rect x="24" y="28" width="80" height="16" rx="8" fill="#e0e7ff"/>
+  <rect x="24" y="56" width="24" height="16" rx="8" fill="#e0e7ff"/>
+  <rect x="54" y="52" width="50" height="24" rx="6" fill="#fbbf24"/>
+  <rect x="24" y="84" width="56" height="16" rx="8" fill="#e0e7ff"/>
+</svg>
