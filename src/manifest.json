@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Harpo – Secret Masker for AI Chats",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "description": "Masks credentials and personal data in text you paste into AI chat websites, and restores them when you copy the reply.",
   "permissions": ["activeTab", "scripting", "storage", "contextMenus", "clipboardRead", "clipboardWrite"],
   "optional_host_permissions": ["*://*/*"],

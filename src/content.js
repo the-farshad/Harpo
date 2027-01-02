@@ -76,6 +76,59 @@
     true,
   );
 
+  // Copy buttons, such as the one under each ChatGPT reply, write to the
+  // clipboard directly, without a copy event. After a click on one in a tab
+  // that has placeholders, Harpo checks the clipboard a few times while the
+  // page writes it, and puts the original values back. Checking more than
+  // once covers pages that write before the first check and after it.
+  const COPY_BUTTON_CHECKS_MS = [50, 200, 500];
+  window.addEventListener(
+    'click',
+    (event) => {
+      if (!event.isTrusted || !settings.restoreOnCopy || session.entries().length === 0) return;
+      if (isCopyButton(event.composedPath()[0])) restoreClipboardAfterCopyButton();
+    },
+    true,
+  );
+
+  // A button whose label, tooltip, test ID, or icon name mentions copying,
+  // for example aria-label="Copy", data-testid="copy-turn-action-button", or
+  // Material's "content_copy" icon.
+  function isCopyButton(node) {
+    const element = node instanceof Element ? node : node?.parentElement;
+    const button = element?.closest('button, [role="button"]');
+    if (!button) return false;
+    const label = [
+      button.getAttribute('aria-label'),
+      button.getAttribute('title'),
+      button.dataset.testid,
+      button.textContent.length <= 40 ? button.textContent : '',
+    ].join(' ');
+    return /copy/i.test(label);
+  }
+
+  async function restoreClipboardAfterCopyButton() {
+    let restoredOnce = false;
+    for (const wait of COPY_BUTTON_CHECKS_MS) {
+      await new Promise((resolve) => setTimeout(resolve, wait));
+      let text;
+      try {
+        text = await navigator.clipboard.readText();
+      } catch {
+        return; // Safari has no clipboardRead permission
+      }
+      const restored = session.restore(text);
+      if (restored === text) continue;
+      try {
+        await navigator.clipboard.writeText(restored);
+      } catch {
+        return;
+      }
+      if (!restoredOnce) notify('Harpo put the original values back in the copied text.');
+      restoredOnce = true;
+    }
+  }
+
   // getSelection() does not include text selected inside a textarea or
   // input, so a non-empty selection in the focused field comes first.
   function selectedText() {

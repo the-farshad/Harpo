@@ -15,15 +15,18 @@ reply, Harpo can put the original values back.
   [supported site](#supported-sites), Harpo masks the text before the page
   receives it and shows a short notice listing what it masked. Within a tab,
   the same value always gets the same placeholder.
-- **Masked paste anywhere.** <kbd>Alt+Shift+V</kbd> pastes the clipboard with
-  sensitive data masked into the focused text field on any website.
-- **Copy with originals restored.** Select text in a reply, then right-click
-  and choose **Copy with originals restored**, or press
-  <kbd>Alt+Shift+U</kbd>. The clipboard receives the text with every
-  placeholder replaced by its original value. If you turn on **Put the
-  original values back when I copy** on the options page (off by default), a
-  normal Ctrl+C or ⌘C does the same. Off, a normal copy keeps the
-  placeholders, so the text stays safe to share.
+- **Masked paste anywhere.** <kbd>Alt+Shift+V</kbd> (<kbd>Option+Shift+V</kbd>
+  on a Mac) pastes the clipboard with sensitive data masked into the focused
+  text field on any website.
+- **Copy with originals restored.** When you copy a reply, with Ctrl+C or ⌘C
+  or with the site's Copy button, the clipboard receives the text with every
+  placeholder of the tab replaced by its original value. Pasting that text
+  into a supported site masks it again. To keep the placeholders in copied
+  text, so it stays safe to share, turn off **Put the original values back
+  when I copy** on the options page (on by default). Right-click → **Copy
+  with originals restored**, or <kbd>Alt+Shift+U</kbd>
+  (<kbd>Option+Shift+U</kbd> on a Mac), copies with the original values
+  either way.
 - **Popup.** The toolbar button lists the placeholders of the current tab and
   their original values. **Clear** forgets them; placeholder numbers are not
   reused afterward.
@@ -109,8 +112,10 @@ Shortcuts** in `about:addons` (Firefox) or `chrome://extensions/shortcuts`
 
 - Safari does not support the `clipboardRead` permission, so
   <kbd>Alt+Shift+V</kbd> asks you to paste with ⌘V instead and masks that
-  paste. Safari also allows clipboard writes only after a click in the page,
-  so **Copy with originals restored** shows a **Copy** button to click.
+  paste, and a site's Copy button copies the placeholders; select the text
+  and press ⌘C to get the original values. Safari also allows clipboard
+  writes only after a click in the page, so **Copy with originals restored**
+  shows a **Copy** button to click.
 - Firefox for Android (142 or later) masks pastes on the supported sites and
   shows the popup, but has no keyboard shortcuts or right-click menus, so
   **Copy with originals restored** and masked paste on other sites are not
